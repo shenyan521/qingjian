@@ -1,0 +1,1011 @@
+/* 语阅 reader stylesheet. Loaded after the publisher's CSS (contract §2).
+   Everything the reader injects is namespaced --yy-* / .yy-* / yy-* elements.
+   Body-text overrides are gated on classes that typography.ts assigns after comparing each
+   block with the publisher's dominant body style, so centred lines, poems, notes and other
+   deliberate deviations keep the publisher's look (same balance as Readium CSS). */
+@import "./generated/tokens.css";
+
+/* ---------- defaults that native always sets (contract §2) ---------- */
+html {
+  --yy-fs: 18px;
+  --yy-margin: 24px;
+  --yy-top: 56px;
+  --yy-bottom: 88px;
+  --yy-cols: 1;
+
+  /* Effective values: user setting if present, else the paper default. */
+  --yy-base: calc(var(--yy-fs) * var(--yy-p-fscale));
+  --yy-base-en: calc(var(--yy-fs) * var(--yy-lt-fscale));
+  --yy-lh-eff: var(--yy-lh, var(--yy-p-lh));
+  --yy-ps-eff: var(--yy-ps, var(--yy-p-ps));
+  --yy-font-eff: var(--yy-font, var(--yy-p-font));
+  --yy-ind: var(--yy-p-indent);
+  --yy-al: var(--yy-p-align);
+  --yy-al-en: var(--yy-lt-align);
+  --yy-p-title-font-en: var(--yy-sans);
+  --yy-colh: calc(var(--yy-ph, 100vh) - var(--yy-top) - var(--yy-bottom));
+}
+html[data-yy-paper="kami"], html[data-yy-paper="kaminight"], html[data-yy-paper="sage"], html[data-yy-paper="eink"] {
+  --yy-p-title-font-en: var(--yy-latin-serif);
+}
+/* 纹理 on 我的纸, drawn over its colour (core paper.rs). */
+html[data-yy-texture="grain"] { --yy-p-texture:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+html[data-yy-texture="xuan"] { --yy-p-texture:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .44 0 0 0 0 .32 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+html[data-yy-texture="linen"] { --yy-p-texture:repeating-linear-gradient(0deg, rgba(128,128,128,.07) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(128,128,128,.07) 0 1px, transparent 1px 3px); }
+html[data-yy-indent="1"] { --yy-ind: 2em; }
+html[data-yy-indent="0"] { --yy-ind: 0em; }
+html[data-yy-justify="1"] { --yy-al: justify; --yy-al-en: justify; }
+html[data-yy-justify="0"] { --yy-al: start; --yy-al-en: start; }
+/* 墨水屏模式 (device display mode): pure white & black, no paper grain, overriding presets and 我的纸. */
+html[data-yy-eink="1"] {
+  --yy-p-bg: #FFFFFF !important;
+  --yy-p-ink: #000000 !important;
+  --yy-p-ink-2: #444444 !important;
+  --yy-p-line: #CCCCCC !important;
+  --yy-p-accent: #000000 !important;
+  --yy-p-hl: rgba(0, 0, 0, 0) !important;
+  --yy-p-wave: #000000 !important;
+  --yy-p-glass: #FFFFFF !important;
+  --yy-p-main: #000000 !important;
+  --yy-p-on-main: #FFFFFF !important;
+  --yy-p-pa: #000000 !important;
+  --yy-p-texture: none !important;
+  color-scheme: light !important;
+}
+
+/* ---------- root and page box ---------- */
+html {
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background-color: var(--yy-p-bg) !important;
+  background-image: var(--yy-p-texture) !important;
+  color: var(--yy-p-ink) !important;
+  writing-mode: horizontal-tb !important;
+  direction: ltr;
+  scroll-behavior: auto !important;
+  /* The reader restores the reading position itself (layout.ts anchors); Blink's scroll
+     anchoring would move it a second time. */
+  overflow-anchor: none;
+  scrollbar-width: none;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  touch-action: manipulation;
+  -webkit-font-smoothing: antialiased;
+}
+html::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* data-yy-raw is set for a moment while typography.ts reads the publisher's own sizes. */
+html:not([data-yy-raw]) { font-size: var(--yy-fs) !important; }
+body {
+  margin: 0 !important;
+  border: 0 !important;
+  box-sizing: border-box !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  max-height: none !important;
+  float: none !important;
+  position: static !important;
+  transform: none !important;
+  background: transparent !important;
+  color: var(--yy-p-ink) !important;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  text-spacing-trim: space-all;
+  overflow-anchor: none;
+}
+html:not([data-yy-raw]) body {
+  font-family: var(--yy-font-eff) !important;
+  font-size: var(--yy-base) !important;
+  line-height: var(--yy-lh-eff) !important;
+}
+html:not([data-yy-raw]) body:lang(en) {
+  font-family: var(--yy-font-en, var(--yy-lt-font)) !important;
+  font-size: var(--yy-base-en) !important;
+  line-height: var(--yy-lh, var(--yy-lt-lh)) !important;
+}
+#yy-content { display: block; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+
+/* Paginated (contract §6): the columns live on <body>; <html> stays one page wide and is the
+   containing block for the page markers. Page width/height come from JS (--yy-pw/--yy-ph,
+   whole CSS pixels = innerWidth/innerHeight) so the column pitch is exactly W. */
+html[data-yy-mode="paginated"] {
+  width: var(--yy-pw, 100vw) !important;
+  height: var(--yy-ph, 100vh) !important;
+  max-width: none !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  position: relative !important;
+}
+/* Android ReaderPager owns horizontal swipes; stop Chromium from hijacking taps as a horizontal pan. */
+html[data-yy-android="1"][data-yy-mode="paginated"] {
+  touch-action: pan-y !important;
+}
+html[data-yy-mode="paginated"] body {
+  width: var(--yy-pw, 100vw) !important;
+  height: var(--yy-ph, 100vh) !important;
+  padding: var(--yy-top) var(--yy-margin) var(--yy-bottom) var(--yy-margin) !important;
+  overflow: visible !important;
+  -webkit-column-count: var(--yy-cols);
+  column-count: var(--yy-cols) !important;
+  -webkit-column-width: auto;
+  column-width: auto !important;
+  -webkit-column-gap: calc(2 * var(--yy-margin));
+  column-gap: calc(2 * var(--yy-margin)) !important;
+  column-fill: auto !important;
+  column-rule: none !important;
+}
+/* Clip anything taller than a column instead of letting it make the page scroll vertically. */
+@supports (overflow: clip) {
+  html[data-yy-mode="paginated"] body { overflow-x: visible !important; overflow-y: clip !important; }
+}
+html[data-yy-mode="paginated"][data-yy-paging="snap"] {
+  -webkit-scroll-snap-type: x mandatory;
+  scroll-snap-type: x mandatory;
+}
+
+/* Scrolled (滚动). */
+html[data-yy-mode="scrolled"] {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+html[data-yy-mode="scrolled"] body {
+  padding: var(--yy-top) var(--yy-margin) var(--yy-bottom) var(--yy-margin) !important;
+  -webkit-column-count: auto;
+  column-count: auto !important;
+}
+html[data-yy-mode="scrolled"] yy-pages { display: none !important; }
+/* Cross-origin iframes can parse before their viewport size arrives (0x0); hold off
+   multi-column fragmentation until reader.js confirms a non-zero viewport. */
+html[data-yy-mode="paginated"][data-yy-pending] {
+  width: auto !important;
+  height: auto !important;
+}
+html[data-yy-mode="paginated"][data-yy-pending] body {
+  width: auto !important;
+  height: auto !important;
+  -webkit-column-count: auto !important;
+  column-count: auto !important;
+}
+
+html[data-yy-mode="scrolled"][data-yy-continuous] body {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+#yy-continuous-chapter {
+  display: flow-root;
+  padding: var(--yy-top) 0 var(--yy-bottom);
+}
+#yy-continuous-chapter.yy-continuous-last {
+  box-sizing: border-box;
+  min-height: var(--yy-ph, 100vh);
+}
+.yy-continuous-preview {
+  height: var(--yy-ph, 100vh);
+  margin-inline: calc(-1 * var(--yy-margin));
+  overflow: hidden;
+  pointer-events: none;
+}
+.yy-continuous-preview iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* Page markers: one per page, absolutely placed at p*W. They make the scroll width exactly
+   pageCount*W (engines disagree about trailing column padding) and are the snap targets. */
+yy-pages {
+  display: block !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+yy-page {
+  display: block !important;
+  position: absolute !important;
+  top: 0 !important;
+  width: var(--yy-pw, 100vw) !important;
+  height: var(--yy-ph, 100vh) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  pointer-events: none !important;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+@supports (height: 100dvh) {
+  html { --yy-colh: calc(var(--yy-ph, 100dvh) - var(--yy-top) - var(--yy-bottom)); }
+  html[data-yy-mode="paginated"], html[data-yy-mode="paginated"] body, yy-page { height: var(--yy-ph, 100dvh) !important; }
+}
+
+/* ---------- nothing straddles two pages ---------- */
+#yy-content * { max-width: 100% !important; box-sizing: border-box; }
+#yy-content img, #yy-content svg, #yy-content video, #yy-content canvas, #yy-content object {
+  max-width: 100% !important;
+  max-height: var(--yy-colh) !important;
+  object-fit: contain;
+  -webkit-column-break-inside: avoid;
+  break-inside: avoid;
+}
+#yy-content img { height: auto; }
+/* A picture in a figure leaves room for two lines of caption on the same page. */
+#yy-content figure img, #yy-content figure svg { max-height: calc(var(--yy-colh) - 6em) !important; }
+#yy-content .yy-hide { display: none !important; }
+
+/* Picture-only sections (core: data-kind="image": covers, full-page illustrations): one page,
+   the picture centred in the text area whatever the column setting. layout.ts sets --yy-imgh
+   when a caption or a second picture would not fit otherwise. */
+html[data-yy-kind="image"][data-yy-mode="paginated"] body { -webkit-column-count: 1; column-count: 1 !important; }
+#yy-content[data-kind="image"] {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--yy-colh);
+  text-align: center;
+}
+#yy-content[data-kind="image"] * { background-color: transparent !important; text-indent: 0 !important; }
+/* Block, not inline: an inline picture as tall as the column plus the line's descent would
+   spill onto a second page. */
+#yy-content[data-kind="image"] img {
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  max-height: var(--yy-imgh, var(--yy-colh)) !important;
+  margin: 0 auto !important;
+}
+#yy-content[data-kind="image"] svg {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: var(--yy-imgh, var(--yy-colh)) !important;
+  margin: 0 auto !important;
+}
+#yy-content figure, #yy-content table, #yy-content tr { -webkit-column-break-inside: avoid; break-inside: avoid; }
+#yy-content pre { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+#yy-content table { table-layout: auto; width: auto; }
+
+/* ---------- body text (classes from typography.ts) ----------
+   yy-b  body size + line height     yy-r  relative size (--yy-fr) + line height
+   yy-f  font family                 yy-m  paragraph spacing (top 0, bottom --yy-ps)
+   yy-i  first-line indent           yy-j  alignment (justify per paper / setting)
+   yy-l  letter spacing              yy-c  text colour                                   */
+#yy-content .yy-b { font-size: var(--yy-base) !important; line-height: var(--yy-lh-eff) !important; }
+#yy-content .yy-r { font-size: calc(var(--yy-base) * var(--yy-fr, 1)) !important; line-height: var(--yy-lh-eff) !important; }
+html:not([data-yy-raw]) body #yy-content .yy-f,
+html:not([data-yy-raw])[data-yy-font="1"] body #yy-content .yy-f-pub { font-family: var(--yy-font-eff) !important; }
+html:not([data-yy-raw]) #yy-content .s,
+html:not([data-yy-raw]) #yy-content .pz-r,
+html:not([data-yy-raw]) #yy-content .pz-l { font-family: inherit !important; }
+#yy-content .yy-m { margin-top: 0 !important; margin-bottom: var(--yy-ps-eff) !important; }
+#yy-content .yy-i { text-indent: var(--yy-ind) !important; }
+#yy-content .yy-j { text-align: var(--yy-al) !important; }
+#yy-content .yy-l { letter-spacing: var(--yy-p-ls) !important; }
+#yy-content .yy-c { color: var(--yy-p-ink) !important; }
+#yy-content .yy-lh1 { line-height: 1 !important; }
+
+/* English (.r-text.en): Georgia, ragged right, no tracking, taller lines. */
+#yy-content .yy-b:lang(en) { font-size: var(--yy-base-en) !important; line-height: var(--yy-lh, var(--yy-lt-lh)) !important; }
+#yy-content .yy-r:lang(en) { font-size: calc(var(--yy-base-en) * var(--yy-fr, 1)) !important; line-height: var(--yy-lh, var(--yy-lt-lh)) !important; }
+html:not([data-yy-raw]) body #yy-content .yy-f:lang(en),
+html:not([data-yy-raw])[data-yy-font="1"] body #yy-content .yy-f-pub:lang(en) { font-family: var(--yy-font-en, var(--yy-lt-font)) !important; }
+#yy-content .yy-j:lang(en) { text-align: var(--yy-al-en) !important; }
+#yy-content .yy-l:lang(en) { letter-spacing: var(--yy-lt-ls) !important; }
+
+/* Headings inside the section keep their alignment, weight and margins; their size follows the
+   body size at the publisher's ratio. Family and colour come from yy-f / yy-c when they match. */
+#yy-content .yy-h { font-size: calc(var(--yy-base) * var(--yy-fr, 1.2)) !important; line-height: var(--yy-p-title-lh) !important; }
+#yy-content .yy-h:lang(en) { font-size: calc(var(--yy-base-en) * var(--yy-fr, 1.2)) !important; }
+
+/* Section title (.r-title / .r-rule). */
+html:not([data-yy-raw]) body #yy-content .yy-t {
+  font-family: var(--yy-font, var(--yy-p-title-font)) !important;
+  font-size: calc(var(--yy-fs) * var(--yy-p-title-size)) !important;
+  font-weight: var(--yy-p-title-weight) !important;
+  font-style: normal !important;
+  line-height: var(--yy-p-title-lh) !important;
+  letter-spacing: var(--yy-p-title-ls) !important;
+  color: var(--yy-p-ink) !important;
+  text-indent: 0 !important;
+  text-transform: none !important;
+  margin: 0 0 calc(var(--yy-fs) * 1.4286) 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  -webkit-column-break-after: avoid;
+  break-after: avoid;
+}
+html:not([data-yy-raw]) body #yy-content .yy-t:lang(en) { font-family: var(--yy-font-en, var(--yy-p-title-font-en)) !important; }
+html:not([data-yy-raw]) body #yy-content .yy-t *:not(rt):not(rp):not(.yy-noteref) { font-family: inherit !important; }
+#yy-content .yy-t.yy-t-m { margin-bottom: 0 !important; }
+#yy-content .yy-t:not(.yy-a) { text-align: start !important; }
+#yy-content .yy-t::after {
+  content: "";
+  display: var(--yy-p-title-rule);
+  width: calc(var(--yy-fs) * 3.1429);
+  height: 0;
+  border-top: .5px solid var(--yy-p-accent);
+  margin: calc(var(--yy-fs) * 1) 0 calc(var(--yy-fs) * .8571) 0;
+}
+#yy-content .yy-t.yy-a::after { margin-left: auto; margin-right: auto; }
+
+/* Chapter meta line (.r-meta): 读 X 分钟 · 听 X 分钟 with the eye / headphones icons. */
+#yy-content .yy-meta {
+  display: block !important;
+  font-family: var(--yy-p-meta-font) !important;
+  font-size: calc(var(--yy-fs) * var(--yy-p-meta-size)) !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  line-height: 1.6 !important;
+  letter-spacing: var(--yy-p-meta-ls) !important;
+  color: var(--yy-p-ink-2) !important;
+  text-indent: 0 !important;
+  text-align: start;
+  margin: calc(var(--yy-fs) * var(--yy-p-meta-mt)) 0 calc(var(--yy-fs) * 1) 0 !important;
+  padding: 0 0 calc(var(--yy-fs) * var(--yy-p-meta-pb)) 0 !important;
+  border: 0 !important;
+  border-bottom: var(--yy-p-meta-border) solid var(--yy-p-line) !important;
+  font-variant-numeric: tabular-nums;
+  -webkit-column-break-inside: avoid;
+  break-inside: avoid;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#yy-content .yy-meta.yy-a { text-align: center; }
+#yy-content .yy-meta > span { display: inline-flex; align-items: center; vertical-align: middle; margin-right: calc(var(--yy-fs) * .4286); }
+#yy-content .yy-meta > span:last-child { margin-right: 0; }
+#yy-content .yy-meta .yy-rd::before, #yy-content .yy-meta .yy-ls::before {
+  content: "";
+  flex: none;
+  width: .92em;
+  height: .92em;
+  margin-right: .28em;
+  background-color: currentColor;
+  -webkit-mask: var(--yy-ico) center / contain no-repeat;
+  mask: var(--yy-ico) center / contain no-repeat;
+}
+#yy-content .yy-meta .yy-rd {
+  --yy-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.8 8S4 3.8 8 3.8 14.2 8 14.2 8 12 12.2 8 12.2 1.8 8 1.8 8z'/%3E%3Ccircle cx='8' cy='8' r='2'/%3E%3C/svg%3E");
+}
+#yy-content .yy-meta .yy-ls {
+  --yy-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10V8a5 5 0 0 1 10 0v2'/%3E%3Crect x='2.5' y='9.5' width='3' height='4' rx='1'/%3E%3Crect x='10.5' y='9.5' width='3' height='4' rx='1'/%3E%3C/svg%3E");
+}
+
+/* ---------- inline content ---------- */
+#yy-content rt {
+  font-family: var(--yy-sans) !important;
+  font-size: .5em !important;
+  letter-spacing: 0 !important;
+  text-indent: 0 !important;
+  color: var(--yy-p-ink-2);
+}
+#yy-content rt:lang(en), #yy-content :lang(en) rt { font-size: .7em !important; color: var(--yy-p-pa); }
+#yy-content a.yy-noteref {
+  font-family: var(--yy-sans) !important;
+  font-size: calc(var(--yy-fs) * .6786) !important;
+  font-weight: 600 !important;
+  font-style: normal !important;
+  color: var(--yy-p-pa) !important;
+  vertical-align: super;
+  line-height: 0 !important;
+  padding: 0 1px;
+  text-decoration: none !important;
+  text-indent: 0;
+  letter-spacing: 0 !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#yy-content sup a.yy-noteref { vertical-align: baseline; }
+#yy-content a[data-yy-target]:not(.yy-noteref), #yy-content a[data-yy-external] {
+  color: var(--yy-p-pa) !important;
+  text-decoration: none !important;
+}
+#yy-content a { background-color: transparent !important; -webkit-touch-callout: none; touch-action: manipulation; }
+#yy-content a, #yy-content img { -webkit-user-drag: none; }
+
+/* Footnotes (core: <aside class="yy-footnote">, no sentences). Native shows a note in a card when
+   its reference is tapped; in the flow they sit at the end of the section, set small and quiet. */
+#yy-content .yy-footnote {
+  display: block !important;
+  font-family: var(--yy-font-eff) !important;
+  font-size: calc(var(--yy-base) * .8) !important;
+  line-height: 1.8 !important;
+  color: var(--yy-p-ink-2) !important;
+  text-align: start !important;
+  margin: calc(var(--yy-fs) * 1.2) 0 0 0 !important;
+  padding: calc(var(--yy-fs) * .8) 0 0 0 !important;
+  border: 0 !important;
+  border-top: .5px solid var(--yy-p-line) !important;
+}
+#yy-content .yy-footnote:lang(en) { font-family: var(--yy-font-en, var(--yy-lt-font)) !important; font-size: calc(var(--yy-base-en) * .8) !important; }
+#yy-content .yy-footnote + .yy-footnote { margin-top: calc(var(--yy-fs) * .4) !important; padding-top: 0 !important; border-top: 0 !important; }
+#yy-content .yy-footnote *:not(code):not(pre):not(rt) { font-family: inherit !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important; text-indent: 0 !important; }
+#yy-content .yy-footnote p { margin: 0 !important; }
+
+/* Dark papers: publisher colours and backgrounds would be unreadable, so text inherits. */
+html[data-yy-paper="dark"] #yy-content *, html[data-yy-paper="kaminight"] #yy-content * {
+  color: inherit !important;
+  background-color: transparent !important;
+  border-color: var(--yy-p-line) !important;
+}
+html[data-yy-paper="dark"] #yy-content .yy-meta, html[data-yy-paper="kaminight"] #yy-content .yy-meta,
+html[data-yy-paper="dark"] #yy-content .yy-footnote, html[data-yy-paper="kaminight"] #yy-content .yy-footnote { color: var(--yy-p-ink-2) !important; }
+html[data-yy-paper="dark"] #yy-content a.yy-noteref, html[data-yy-paper="kaminight"] #yy-content a.yy-noteref,
+html[data-yy-paper="dark"] #yy-content a[data-yy-target], html[data-yy-paper="kaminight"] #yy-content a[data-yy-target],
+html[data-yy-paper="dark"] #yy-content a[data-yy-external], html[data-yy-paper="kaminight"] #yy-content a[data-yy-external] { color: var(--yy-p-pa) !important; }
+
+/* ---------- 中文标点挤压 (contract §3) ---------- */
+html[data-yy-compress="1"] #yy-content .pz-r { letter-spacing: -.5em !important; }
+html[data-yy-compress="1"] #yy-content .pz-l { margin-left: -.5em !important; }
+/* compress.ts: this font draws the glyph across the half that would be dropped. */
+html[data-yy-compress="1"] #yy-content .pz-r.yy-pz-keep { letter-spacing: inherit !important; }
+html[data-yy-compress="1"] #yy-content .pz-l.yy-pz-keep { margin-left: 0 !important; }
+
+/* ---------- marks inside the text ---------- */
+/* 墨线 (contract §7). Animated sweeps grow compositor-only `scaleX` bars in <yy-ink>; static
+   full lines (reduced motion / 墨水屏) paint once on `.s.yy-ink-full` across line breaks. */
+#yy-content .s {
+  background-image: linear-gradient(var(--yy-p-accent), var(--yy-p-accent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% var(--yy-ink-w);
+  padding-bottom: 2px;
+  -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
+}
+#yy-content .s.yy-ink-full { background-size: 100% var(--yy-ink-w); }
+/* 逐词跟读: the sentence's line pale, the word being said underlined in full ink. */
+#yy-content .s.yy-ink.yy-ink-lite { opacity: 1; background-image: linear-gradient(color-mix(in srgb, var(--yy-p-accent) 30%, transparent), color-mix(in srgb, var(--yy-p-accent) 30%, transparent)); }
+yy-ink {
+  position: absolute !important;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+yy-ink > i {
+  position: absolute !important;
+  display: block !important;
+  background-color: var(--yy-p-accent);
+  transform-origin: 0 50%;
+}
+yy-ink.yy-ink-lite > i {
+  opacity: .3;
+  opacity: 1;
+  background-color: color-mix(in srgb, var(--yy-p-accent) 30%, transparent);
+}
+::highlight(yy-word) { text-decoration: underline 2px var(--yy-p-accent); text-underline-offset: 4px; }
+html[data-yy-eink="1"] #yy-content .s.yy-ink-full { background-image: linear-gradient(#000000, #000000); }
+html[data-yy-eink="1"] yy-ink > i { background-color: #000000; }
+@media (prefers-reduced-motion: reduce) {
+  #yy-content .s.yy-ink { background-size: 100% var(--yy-ink-w); }
+  yy-ink { display: none !important; }
+}
+
+/* 有声书: a stretch the recording doesn't line up with. A ::before bar sits in the margin gap
+   clamped inside the column edge, so neither narrow margins clip it nor host <li>/<blockquote>
+   margins move. */
+#yy-content .yy-flag { position: relative; }
+#yy-content .yy-flag::before {
+  content: "";
+  position: absolute;
+  top: .5em;
+  bottom: .6em;
+  left: -8px;
+  left: calc(-1 * min(9px, max(0px, calc(var(--yy-margin) - 3px))));
+  width: 2.5px;
+  border-radius: 1.25px;
+  background-color: var(--yy-warn);
+  pointer-events: none;
+}
+#yy-content .yy-t.yy-flag::before {
+  top: .2em;
+  bottom: .2em;
+}
+
+/* 有声书: a sentence the recording doesn't read is a shade lighter, dotted under, and a small
+   label after its run (drawn by CSS, so no text moves). */
+#yy-content .s.yy-unread {
+  color: color-mix(in srgb, currentColor 45%, transparent) !important;
+  -webkit-text-decoration: underline dotted color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration: underline dotted color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+}
+#yy-content .s.yy-unread-end::after {
+  content: attr(data-yy-tag);
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  font: 10px/1.4 -apple-system, system-ui, sans-serif;
+  letter-spacing: 0;
+  text-indent: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: .1em;
+  color: color-mix(in srgb, var(--yy-p-ink) 55%, transparent);
+  background: color-mix(in srgb, var(--yy-p-ink) 7%, transparent);
+  border-radius: 4px;
+}
+
+html #yy-content .hl {
+  background-color: var(--yy-p-hl) !important;
+  border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+html #yy-content .wave {
+  -webkit-text-decoration: underline wavy var(--yy-p-wave);
+  text-decoration: underline wavy var(--yy-p-wave);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .357em;
+}
+html[data-yy-eink="1"] #yy-content .hl {
+  background-color: transparent !important;
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 #000000;
+}
+/* 墨水屏模式: optional grayscale for monochrome screens (off for colour e-ink). */
+html[data-yy-eink="1"][data-yy-eink-gray="1"] #yy-content img,
+html[data-yy-eink="1"][data-yy-eink-gray="1"] #yy-content svg image,
+html[data-yy-eink="1"][data-yy-eink-gray="1"] #yy-content video {
+  filter: grayscale(1) contrast(1.05);
+}
+html[data-yy-eink="1"] *, html[data-yy-eink="1"] *::before, html[data-yy-eink="1"] *::after {
+  -webkit-animation: none !important;
+  animation: none !important;
+  -webkit-transition: none !important;
+  transition: none !important;
+}
+
+/* ---------- highlights and search hits (marks.ts, contract §8) ---------- */
+/* The colours: boxes behind the text, as tall as the letters (marks.ts placeFills). */
+yy-fills {
+  position: absolute !important;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+yy-fills > i {
+  position: absolute !important;
+  display: block !important;
+  border-radius: 2px;
+}
+yy-fills > .yy-yellow { background-color: var(--yy-mk-y); }
+yy-fills > .yy-blue { background-color: var(--yy-mk-b); }
+yy-fills > .yy-pink { background-color: var(--yy-mk-p); }
+::highlight(yy-wave) {
+  text-decoration: underline wavy var(--yy-hl-r);
+  text-decoration-thickness: 1px;
+}
+::highlight(yy-underline) {
+  text-decoration: underline solid var(--yy-p-ink);
+  text-decoration-thickness: 1px;
+}
+::highlight(yy-dotted) {
+  text-decoration: underline dotted var(--yy-p-ink);
+  text-decoration-thickness: 1.5px;
+}
+::highlight(yy-note) {
+  text-decoration: underline dashed var(--yy-p-pa);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: .28em;
+}
+html[data-yy-eink="1"] ::highlight(yy-wave),
+html[data-yy-eink="1"] ::highlight(yy-note) {
+  text-decoration-color: #000000;
+}
+::highlight(yy-source) { background-color: var(--yy-accent-soft); }
+/* 书伴's 出处 label, in the margin beside the sentence (marks.ts placeSource). */
+yy-from {
+  position: absolute !important;
+  z-index: 3;
+  transform: translate(-100%, -50%);
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  font: 600 10.5px/1 -apple-system, system-ui, sans-serif !important;
+  letter-spacing: 0 !important;
+  color: var(--yy-p-pa);
+  background: var(--yy-accent-soft);
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+::highlight(yy-look) { background-color: var(--yy-accent-soft); text-decoration: underline solid var(--yy-p-pa); text-decoration-thickness: 1.5px; }
+::highlight(yy-vocab) { text-decoration: underline dotted var(--yy-p-pa); text-decoration-thickness: 1.5px; }
+/* 难词注释: meanings written in the leading above harder words (foreign.ts drawGlosses). */
+yy-glosses {
+  position: absolute !important;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+yy-gl {
+  position: absolute !important;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 400 max(9px, calc(var(--yy-base-en) * .56))/1 var(--yy-sans) !important;
+  letter-spacing: 0 !important;
+  /* As the preview in 设置 · 外文 draws it: small and in the paper's second ink, not the accent. */
+  color: var(--yy-p-ink-2);
+}
+/* 译: the translation under a paragraph (foreign.ts). */
+yy-tr {
+  display: block !important;
+  margin: .15em 0 1.2em !important;
+  padding: 0 0 0 10px !important;
+  border-left: 2px solid var(--yy-p-line);
+  font-family: var(--yy-sans) !important;
+  font-size: .8em !important;
+  line-height: 1.85 !important;
+  letter-spacing: 0 !important;
+  text-indent: 0 !important;
+  text-align: left !important;
+  color: var(--yy-p-ink-2);
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* 仅译文: hide translated source paragraphs and promote <yy-tr> to native book typography. */
+html[data-yy-tr-mode="only"] .yy-tr-src {
+  display: none !important;
+}
+html[data-yy-tr-mode="only"] yy-tr {
+  margin: 0 0 var(--yy-ps-eff) !important;
+  padding: 0 !important;
+  border-left: none !important;
+  font-family: var(--yy-font-eff) !important;
+  font-size: var(--yy-base) !important;
+  line-height: var(--yy-lh-eff) !important;
+  text-indent: var(--yy-ind) !important;
+  text-align: var(--yy-al) !important;
+  color: var(--yy-p-ink) !important;
+  -webkit-user-select: text;
+  user-select: text;
+}
+/* A selection in the theme colour, light, not the system's blue. */
+#yy-content ::selection { background-color: var(--yy-accent-soft); }
+::highlight(yy-hit) { background-color: var(--yy-accent-soft); }
+::highlight(yy-hit-now) { background-color: var(--yy-p-main); color: var(--yy-p-on-main); }
+html[data-yy-paper="dark"] ::highlight(yy-underline), html[data-yy-paper="kaminight"] ::highlight(yy-underline) { text-decoration-color: var(--yy-p-ink); }
+html[data-yy-eink="1"] yy-fills > i {
+  background-color: transparent !important;
+  border-radius: 0;
+  border-bottom: 1.5px solid #000000;
+}
+/* The marks follow the paper, not the system appearance. */
+html[data-yy-paper="plain"], html[data-yy-paper="kami"], html[data-yy-paper="eink"] {
+  --yy-mk-y: #FBE7A0; --yy-mk-b: #CFE6F4; --yy-mk-p: #F6C7C0;
+}
+html[data-yy-paper="dark"], html[data-yy-paper="kaminight"] {
+  --yy-mk-y: rgba(251, 231, 160, .26); --yy-mk-b: rgba(196, 227, 244, .22); --yy-mk-p: rgba(246, 199, 192, .24);
+}
+
+/* 播客 (文稿 = 气泡): an episode's script as a chat. The first host on the
+   left, the second on the right, each line a bubble; a segment's source line small above it. */
+#yy-content .yy-pod-summary {
+  color: var(--yy-p-ink-2) !important;
+  font-size: calc(var(--yy-fs) * .86) !important;
+  margin: 0 0 1.4em !important;
+  text-indent: 0 !important;
+}
+#yy-content { counter-reset: yy-seg; }
+#yy-content .yy-pod-seg { display: flow-root; margin: 0 0 1.2em; counter-increment: yy-seg; }
+/* Which 条 it is, as the 播放条 and the 节目单 number them: "2 · Rust 1.91". */
+#yy-content .yy-pod-seg > h2::before { content: counter(yy-seg) " · "; color: var(--yy-p-accent); }
+#yy-content .yy-pod-seg > h2 {
+  font-size: calc(var(--yy-fs) * .78) !important;
+  font-weight: 600 !important;
+  color: var(--yy-p-ink-2) !important;
+  text-align: center !important;
+  margin: 1.4em 0 .3em !important;
+}
+#yy-content .yy-pod-src {
+  font-size: calc(var(--yy-fs) * .72) !important;
+  color: var(--yy-p-ink-2) !important;
+  text-align: center !important;
+  margin: 0 0 .9em !important;
+  line-height: 1.5 !important;
+}
+/* The article: a link that looks like one (it opens the original), not a footnote. */
+#yy-content .yy-pod-src a { color: var(--yy-p-accent) !important; text-decoration: none; }
+#yy-content .yy-pod-src a::after { content: " ↗"; font-size: .9em; }
+#yy-content p.yy-pod-line {
+  position: relative;
+  text-indent: 0 !important;
+  text-align: left !important;
+  max-width: 78% !important;
+  width: fit-content;
+  margin: 0 0 .55em !important;
+  padding: .5em .85em !important;
+  line-height: 1.65 !important;
+  border-radius: 1.05em 1.05em 1.05em .32em;
+  background: color-mix(in srgb, var(--yy-p-ink) 5%, var(--yy-p-bg));
+  box-shadow: 0 0 0 .5px var(--yy-p-line);
+  -webkit-column-break-inside: avoid;
+  break-inside: avoid;
+}
+#yy-content p.yy-pod-line.yy-pod-h1 {
+  margin-left: auto !important;
+  border-radius: 1.05em 1.05em .32em 1.05em;
+  background: color-mix(in srgb, var(--yy-p-accent) 9%, var(--yy-p-bg));
+}
+/* Who it is: a small line at the top of the first of their bubbles in a row, inside the bubble,
+   so a column break never cuts it off. */
+#yy-content p.yy-pod-line.yy-pod-first::before {
+  content: attr(data-who);
+  display: block;
+  font-size: .68em;
+  line-height: 1.5;
+  color: var(--yy-p-ink-2);
+  margin-bottom: .1em;
+}
+#yy-content p.yy-pod-line.yy-pod-first { margin-top: .9em !important; }
+/* The bubble being read: a ring in the theme's colour. */
+#yy-content p.yy-pod-line:has(.s.yy-ink) { box-shadow: 0 0 0 1.5px var(--yy-p-accent); }
+html[data-yy-eink="1"] #yy-content p.yy-pod-line { background: transparent; box-shadow: 0 0 0 1px #000000; }
+html[data-yy-eink="1"] #yy-content p.yy-pod-line:has(.s.yy-ink) { box-shadow: 0 0 0 2.5px #000000; }
+
+/* 气泡模式: narration stays a paragraph, each quote a
+   bubble with whoever says it. Each speaker's colour --yy-c is mixed with the paper, so changing
+   paper needs nothing else; 墨水屏 only draws lines. */
+#yy-content .yy-bq {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: .5em;
+  row-gap: .2em;
+  align-items: start;
+  justify-items: start;
+  margin: .15em 0 .7em;
+  -webkit-column-break-inside: avoid;
+  break-inside: avoid;
+  text-indent: 0;
+}
+#yy-content .yy-bq.yy-bq-r {
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: end;
+}
+#yy-content .yy-bq.yy-bq-cont { margin-top: -.35em; }
+#yy-content .yy-bq-nm {
+  grid-column: 2;
+  grid-row: 1;
+  max-width: 82% !important;
+  min-width: 0;
+  font-family: var(--yy-sans, system-ui) !important;
+  font-size: .72em;
+  line-height: 1.4;
+  color: var(--yy-p-ink-2);
+  padding: 0 .25em;
+}
+html:not([data-yy-raw]) body #yy-content .yy-bq-nm * { font-family: inherit !important; }
+#yy-content .yy-bq-r .yy-bq-nm { grid-column: 1; text-align: right; }
+#yy-content .yy-bq-nm b { font-weight: 600; color: color-mix(in srgb, var(--yy-c) 75%, var(--yy-p-ink)); margin-right: .2em; }
+#yy-content .yy-bq-unk .yy-bq-nm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3em .5em;
+}
+#yy-content .yy-bq-r.yy-bq-unk .yy-bq-nm { justify-content: flex-end; }
+/* Avatar and bubble share the same grid row (row 2 when .yy-bq-nm is present, row 1 on
+   continuations), so the avatar stays flush with the bubble top even when .yy-bq-nm wraps. */
+#yy-content .yy-bq-av {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 600 .78em/1 var(--yy-sans, system-ui);
+  background: color-mix(in srgb, var(--yy-c) 26%, var(--yy-p-bg));
+  color: color-mix(in srgb, var(--yy-c) 80%, var(--yy-p-ink));
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+#yy-content .yy-bq-av::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  bottom: -10px;
+  left: -10px;
+  left: max(-10px, calc(1px - var(--yy-margin)));
+  right: max(-10px, calc(1px - var(--yy-margin)));
+}
+#yy-content .yy-bq-r .yy-bq-av { grid-column: 2; }
+#yy-content .yy-bq-cont .yy-bq-av { visibility: hidden; }
+#yy-content .yy-bq-bx {
+  grid-column: 2;
+  grid-row: 1;
+  max-width: 82% !important;
+  min-width: 0;
+}
+#yy-content .yy-bq-r .yy-bq-bx { grid-column: 1; }
+#yy-content .yy-bq-nm ~ .yy-bq-av,
+#yy-content .yy-bq-nm ~ .yy-bq-bx { grid-row: 2; }
+#yy-content .yy-bq-bu {
+  font-family: var(--yy-font-eff) !important;
+  padding: .46em .86em;
+  border-radius: .24em .96em .96em .96em;
+  background: color-mix(in srgb, var(--yy-c) 12%, var(--yy-p-bg));
+  box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--yy-c) 20%, transparent);
+  line-height: 1.75;
+  text-align: left;
+  transition: background-color .2s ease, box-shadow .2s ease;
+}
+#yy-content .yy-bq-bu:lang(en) { font-family: var(--yy-font-en, var(--yy-lt-font)) !important; }
+#yy-content .yy-bq-r .yy-bq-bu { border-radius: .96em .24em .96em .96em; }
+/* Visually fold redundant outer quote marks & tag colons inside bubbles while keeping DOM text exact. */
+#yy-content .yy-bq .yy-bq-q {
+  font-size: 0 !important;
+  line-height: 0 !important;
+  opacity: 0;
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  vertical-align: baseline;
+}
+/* Active speaking bubble glow synced with the reader's ink line. */
+#yy-content .yy-bq:has(.s.yy-ink) .yy-bq-bu {
+  background: color-mix(in srgb, var(--yy-c) 19%, var(--yy-p-bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--yy-c) 46%, transparent),
+              0 2px 10px color-mix(in srgb, var(--yy-c) 12%, transparent);
+}
+#yy-content .yy-bq:has(.s.yy-ink) .yy-bq-av {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--yy-c) 42%, transparent);
+}
+html[data-yy-eink="1"] #yy-content .yy-bq:has(.s.yy-ink) .yy-bq-bu {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px #000000;
+}
+html[data-yy-eink="1"] #yy-content .yy-bq:has(.s.yy-ink) .yy-bq-av {
+  box-shadow: 0 0 0 1.5px #000000;
+}
+#yy-content .yy-bq-unk .yy-bq-av { background: color-mix(in srgb, var(--yy-p-ink) 7%, var(--yy-p-bg)); color: var(--yy-p-ink-2); }
+#yy-content .yy-bq-unk .yy-bq-nm b { color: var(--yy-p-ink-2); font-weight: 500; margin-right: 0; }
+#yy-content .yy-bq-unk .yy-bq-bu { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--yy-p-ink) 22%, transparent); }
+html[data-yy-bubbles] #yy-content p.yy-bn,
+html[data-yy-bubbles] #yy-content .yy-bn { text-indent: 0 !important; }
+/* An unsure bubble offers the likeliest two: a tap on a name settles it. */
+#yy-content .yy-bq-ch {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 0 .6em;
+  border: 0;
+  border-radius: .7em;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.55;
+  cursor: pointer;
+  color: color-mix(in srgb, var(--yy-c, #888) 80%, var(--yy-p-ink));
+  background: color-mix(in srgb, var(--yy-p-accent) 12%, var(--yy-p-bg));
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+#yy-content .yy-bq-ch::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  right: -3px;
+  bottom: -12px;
+  left: -3px;
+}
+#yy-content .yy-bq-ch-more { font-weight: 400; color: var(--yy-p-ink-2); background: none; box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--yy-p-ink) 25%, transparent); }
+#yy-content .yy-bq-who { position: relative; touch-action: manipulation; }
+#yy-content .yy-bq-who::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  right: -2px;
+  bottom: -12px;
+  left: -4px;
+}
+#yy-content .yy-bq-av, #yy-content .yy-bq-who { cursor: pointer; }
+#yy-content .yy-bq-av, #yy-content .yy-bq-ch, #yy-content .yy-bq-who {
+  transition: transform var(--yy-motion-quick) cubic-bezier(.23, 1, .32, 1), opacity var(--yy-motion-quick) ease-out, background-color var(--yy-motion-quick) ease-out;
+}
+#yy-content .yy-bq-av:active, #yy-content .yy-bq-ch:active { transform: scale(.95); opacity: .68; }
+#yy-content .yy-bq-who:active { opacity: .6; }
+@media (hover: hover) and (pointer: fine) {
+  #yy-content .yy-bq-av:hover, #yy-content .yy-bq-ch:hover { filter: brightness(.95); }
+  html[data-yy-paper="dark"] #yy-content .yy-bq-av:hover,
+  html[data-yy-paper="dark"] #yy-content .yy-bq-ch:hover,
+  html[data-yy-paper="kaminight"] #yy-content .yy-bq-av:hover,
+  html[data-yy-paper="kaminight"] #yy-content .yy-bq-ch:hover { filter: brightness(1.12); }
+  #yy-content .yy-bq-who:hover { opacity: .8; }
+}
+html[data-yy-eink="1"] #yy-content .yy-bq-av:active,
+html[data-yy-eink="1"] #yy-content .yy-bq-ch:active { transform: none; opacity: 1; background: rgba(0, 0, 0, .12); }
+@media (prefers-reduced-motion: reduce) {
+  #yy-content .yy-bq-av, #yy-content .yy-bq-ch, #yy-content .yy-bq-who { transition: none !important; }
+  #yy-content .yy-bq-av:active, #yy-content .yy-bq-ch:active { transform: none; }
+}
+/* Dark papers (dark, kaminight, and custom dark 我的纸): restore reader-owned bubbles with WCAG-checked contrast. */
+html[data-yy-paper="dark"]:not([data-yy-eink="1"]) #yy-content p.yy-pod-line,
+html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content p.yy-pod-line {
+  background-color: color-mix(in srgb, var(--yy-p-ink) 8%, var(--yy-p-bg)) !important;
+}
+html[data-yy-paper="dark"]:not([data-yy-eink="1"]) #yy-content p.yy-pod-line.yy-pod-h1,
+html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content p.yy-pod-line.yy-pod-h1 {
+  background-color: color-mix(in srgb, var(--yy-p-accent) 15%, var(--yy-p-bg)) !important;
+}
+
+html[data-yy-paper="dark"]:not([data-yy-eink="1"]) #yy-content .yy-bq-nm,
+html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content .yy-bq-nm {
+  color: var(--yy-p-ink-2) !important;
+}
+html[data-yy-paper="dark"]:not([data-yy-eink="1"]) #yy-content .yy-bq-nm b,
+html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content .yy-bq-nm b {
+  color: color-mix(in srgb, var(--yy-c) 45%, var(--yy-p-ink)) !important;
+}
+
+html[data-yy-paper="dark"]:not([data-yy-eink="1"]) #yy-content .yy-bq-av,
+html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content .yy-bq-av {
+  background-color: color-mix(in srgb, var(--yy-c) 28%, var(--yy-p-bg)) !important;
+  color: color-mix(in srgb, var(--yy-c) 35%, var(--yy-p-ink)) !important;
+}
+
+html[data-yy-paper="dark"]:not([data-yy-eink="1"]) #yy-content .yy-bq-bu,
+html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content .yy-bq-bu {
+  background-color: color-mix(in srgb, var(--yy-c) 20%, var(--yy-p-bg)) !important;
+  box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--yy-c) 34%, transparent);
+}
+
+html[data-yy-paper="dark"]:not([data-yy-eink="1"]) #yy-content .yy-bq-unk .yy-bq-av,
+html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content .yy-bq-unk .yy-bq-av {
+  background-color: color-mix(in srgb, var(--yy-p-ink) 12%, var(--yy-p-bg)) !important;
+  color: var(--yy-p-ink-2) !important;
+}
+html[data-yy-paper="dark"]:not([data-yy-eink="1"]) #yy-content .yy-bq-unk .yy-bq-nm b,
+html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content .yy-bq-unk .yy-bq-nm b {
+  color: var(--yy-p-ink-2) !important;
+}
+html[data-yy-paper="dark"]:not([data-yy-eink="1"]) #yy-content .yy-bq-unk .yy-bq-bu,
+html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content .yy-bq-unk .yy-bq-bu {
+  background-color: transparent !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--yy-p-ink) 26%, transparent);
+}
+
+html[data-yy-paper="dark"]:not([data-yy-eink="1"]) #yy-content .yy-bq-ch,
+html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content .yy-bq-ch {
+  color: color-mix(in srgb, var(--yy-c, #888) 36%, var(--yy-p-ink)) !important;
+  background-color: color-mix(in srgb, var(--yy-p-accent) 18%, var(--yy-p-bg)) !important;
+}
+html[data-yy-paper="dark"]:not([data-yy-eink="1"]) #yy-content .yy-bq-ch-more,
+html[data-yy-paper="kaminight"]:not([data-yy-eink="1"]) #yy-content .yy-bq-ch-more {
+  color: var(--yy-p-ink-2) !important;
+  background-color: transparent !important;
+  box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--yy-p-ink) 30%, transparent);
+}
+
+html[data-yy-eink="1"] #yy-content .yy-bq-ch { background: none; color: #000000; box-shadow: inset 0 0 0 1px #000000; }
+html[data-yy-eink="1"] #yy-content .yy-bq-av { background: none; color: #000000; box-shadow: inset 0 0 0 1px #000000; }
+html[data-yy-eink="1"] #yy-content .yy-bq-nm b { color: #000000; }
+html[data-yy-eink="1"] #yy-content .yy-bq-bu { background: none; box-shadow: inset 0 0 0 1px #000000; }
+html[data-yy-eink="1"] #yy-content .yy-bq-unk .yy-bq-bu { box-shadow: none; border: 1px dashed #444444; }

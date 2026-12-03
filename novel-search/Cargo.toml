@@ -1,0 +1,24 @@
+[package]
+name = "novel-search"
+version = "0.2.0"
+edition = "2021"
+description = "Local millisecond full-text search & pure-Rust multi-format reader engine for Chinese novel libraries"
+
+[dependencies]
+roaring = "0.10"
+fst = "0.4"
+memmap2 = "0.9"
+memchr = "2.7"
+aho-corasick = "1.1"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+jwalk = "0.8"
+rayon = "1.10"
+rkyv = { version = "0.7", features = ["validation"] }
+encoding_rs = "0.8"
+anyhow = "1.0"
+parking_lot = "0.12"
+zip = { version = "6.0", default-features = false, features = ["deflate"] }
+quick-xml = "0.37"
+cfb = "0.10"
+pulldown-cmark = { version = "0.12", default-features = false, features = ["html"] }
+lopdf = "0.34"
