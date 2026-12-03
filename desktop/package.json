@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "bundle:windows": "tauri build --bundles nsis",
     "typecheck": "tsc --noEmit",
     "dev": "vite --host 127.0.0.1",
     "test": "node --test tests/*.test.mjs"
@@ -16,6 +17,7 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "2.13.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

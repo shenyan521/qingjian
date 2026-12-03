@@ -1,8 +1,22 @@
 {
   "$schema":"https://schema.tauri.app/config/2",
   "productName":"青简", "version":"2.1.0", "identifier":"local.qingjian.reader",
-  "build":{"frontendDist":"../dist"},
+  "build":{"beforeBuildCommand":"npm run build","frontendDist":"../dist"},
   "app":{"windows":[],"security":{"csp":"default-src 'self' customprotocol: asset:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://127.0.0.1:*; connect-src 'self' http://127.0.0.1:* ipc: http://ipc.localhost; frame-src http://127.0.0.1:* blob:; font-src 'self' data:;"}},
-  "bundle":{"active":false,"icon":["icons/icon.ico"]}
+  "bundle":{
+    "active":true,
+    "targets":["nsis"],
+    "icon":["icons/icon.ico"],
+    "licenseFile":"../../LICENSE",
+    "resources":{
+      "../../LICENSE":"LICENSE",
+      "../../THIRD-PARTY-NOTICES.md":"THIRD-PARTY-NOTICES.md",
+      "../../licenses/":"licenses/"
+    },
+    "windows":{
+      "webviewInstallMode":{"type":"downloadBootstrapper","silent":true},
+      "nsis":{"installMode":"currentUser","languages":["SimpChinese"],"startMenuFolder":"青简"}
+    }
+  }
 }
 

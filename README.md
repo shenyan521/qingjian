@@ -2,6 +2,16 @@
 
 Windows 本地书库搜索与阅读器。使用 Rust、Tauri 2、React 和 TypeScript，在一个桌面进程内完成书库索引、全文检索与多格式阅读。当前源码版本为 **2.1.0**。
 
+## 下载使用
+
+打开 [Releases](https://github.com/shenyan521/qingjian/releases/latest) 下载 Windows x64 版本：
+
+- **安装版 `Qingjian_2.1.0_x64-setup.exe`**：双击安装，完成后从桌面或开始菜单打开青简。
+- **免安装单文件 `Qingjian_2.1.0_x64-portable.exe`**：下载后双击运行。
+- **完整便携包 `Qingjian_2.1.0_x64-portable.zip`**：解压后运行其中的青简，包内附带许可证和第三方声明。
+
+日常使用无需安装 Rust、Node.js 或 Python。
+
 ## 功能
 
 - 书名、正文与综合搜索，支持精确短语、排除词、事件顺序、场景邻近和全书共现。
@@ -39,6 +49,14 @@ cargo build --release --locked --manifest-path desktop/src-tauri/Cargo.toml
 ```
 
 生成程序位于 `desktop/src-tauri/target/release/qingjian.exe`。前端构建同时生成 PDF.js 静态资源和语阅脚本，必须先于 Rust 桌面构建执行。
+
+制作中文 Windows 安装包：
+
+```powershell
+npm run bundle:windows --prefix desktop
+```
+
+该命令自动构建前端及 Rust 应用，安装包输出到 `desktop/src-tauri/target/release/bundle/nsis/`。
 
 首次运行选择书库模式或阅读模式。阅读模式可拖入单个文件，书库模式选择本地书籍目录。验证命令见 [开发说明](docs/DEVELOPMENT.md)。
 
