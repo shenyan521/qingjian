@@ -502,7 +502,7 @@ export function Settings({
       </div>
      </div>
      <div className="about-compact">
-      <strong>青简 2.1.0</strong>
+      <strong>青简 0.01</strong>
       <span>Rust 精准抗吐槽引擎 · 按需 INT8 轻量语义 · 语阅阅读器</span>
      </div>
     </>}

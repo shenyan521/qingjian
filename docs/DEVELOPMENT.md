@@ -54,3 +54,5 @@ npm run bundle:windows --prefix desktop
 该命令通过固定版本的 Tauri CLI 自动生成前端，再编译并制作 NSIS 安装包，输出位于 `desktop/src-tauri/target/release/bundle/nsis/`。安装界面使用简体中文，安装到当前用户目录，包含项目许可证和第三方声明。系统缺少 WebView2 时，安装器会下载并安装微软运行时。
 
 发布时将安装包命名为 `Qingjian_<版本>_x64-setup.exe`，单文件程序命名为 `Qingjian_<版本>_x64-portable.exe`。完整便携 ZIP 包含程序、`LICENSE`、`THIRD-PARTY-NOTICES.md` 和 `licenses/`。GitHub Release 标签与源码提交保持对应。
+
+青简软件版本统一为 **0.01**，用于界面、下载文件名、Release 标签 `v0.01` 和 Windows 已安装应用的版本显示。青简的 Cargo、npm、Tauri 项目配置及 Windows 数字版本使用格式要求的 `0.0.1`。搜索库与第三方依赖保留各自版本。

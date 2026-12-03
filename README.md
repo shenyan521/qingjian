@@ -1,14 +1,14 @@
 # 青简 Qingjian
 
-Windows 本地书库搜索与阅读器。使用 Rust、Tauri 2、React 和 TypeScript，在一个桌面进程内完成书库索引、全文检索与多格式阅读。当前源码版本为 **2.1.0**。
+Windows 本地书库搜索与阅读器。使用 Rust、Tauri 2、React 和 TypeScript，在一个桌面进程内完成书库索引、全文检索与多格式阅读。当前版本为 **0.01**。
 
 ## 下载使用
 
 打开 [Releases](https://github.com/shenyan521/qingjian/releases/latest) 下载 Windows x64 版本：
 
-- **安装版 `Qingjian_2.1.0_x64-setup.exe`**：双击安装，完成后从桌面或开始菜单打开青简。
-- **免安装单文件 `Qingjian_2.1.0_x64-portable.exe`**：下载后双击运行。
-- **完整便携包 `Qingjian_2.1.0_x64-portable.zip`**：解压后运行其中的青简，包内附带许可证和第三方声明。
+- **安装版 `Qingjian_0.01_x64-setup.exe`**：双击安装，完成后从桌面或开始菜单打开青简。
+- **免安装单文件 `Qingjian_0.01_x64-portable.exe`**：下载后双击运行。
+- **完整便携包 `Qingjian_0.01_x64-portable.zip`**：解压后运行其中的青简，包内附带许可证和第三方声明。
 
 日常使用无需安装 Rust、Node.js 或 Python。
 
